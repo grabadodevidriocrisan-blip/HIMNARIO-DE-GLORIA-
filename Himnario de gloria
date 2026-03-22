@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Himnario de Gloria - Digital</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; text-align: center; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        select, input { padding: 10px; margin: 10px; width: 80%; border-radius: 5px; border: 1px solid #ccc; }
+        .himno-display { margin-top: 20px; text-align: left; white-space: pre-wrap; display: none; }
+        .notas { color: #d32f2f; font-weight: bold; display: block; margin-bottom: 2px; }
+        .verso { margin-bottom: 15px; }
+        button { background: #2e7d32; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🎶 Himnario de Gloria</h2>
+    <p>Busca tu himno y selecciona tu instrumento</p>
+
+    <input type="number" id="numHimno" placeholder="Número de himno (1-400)">
+    
+    <div id="seleccionInstrumento">
+        <label>¿En qué instrumento quieres tocar?</label>
+        <select id="instrumento">
+            <option value="C">Piano / Guitarra (Do)</option>
+            <option value="Eb">Saxofón Alto / Barítono (Mib)</option>
+            <option value="Bb">Trompeta / Saxo Tenor / Soprano (Sib)</option>
+        </select>
+    </div>
+
+    <button onclick="mostrarHimno()">Ver Himno</button>
+
+    <div id="resultado" class="himno-display">
+        <h3 id="titulo"></h3>
+        <div id="contenido"></div>
+    </div>
+</div>
+
+<script>
+    // Diccionario simplificado de transporte
+    const notasC =  ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+    
+    // Ejemplo de base de datos (Aquí irían los 400)
+    const himnos = {
+        1: { titulo: "Cantad Alegres a Dios", notas: ["Sol", "Do", "Sol", "Re"], letra: "Cantad alegres a Dios,\nHabitantes de toda la tierra..." },
+        2: { titulo: "¡Qué Grande es Él!", notas: ["La", "Re", "La", "Mi"], letra: "Señor mi Dios, al contemplar los cielos..." }
+    };
+
+    function transportar(notasOriginales, instrumento) {
+        let semitonos = 0;
+        if (instrumento === "Eb") semitonos = -3; // Baja 3 semitonos (o sube 9)
+        if (instrumento === "Bb") semitonos = 2;  // Sube 2 semitonos
+
+        return notasOriginales.map(nota => {
+            let index = notasC.indexOf(nota);
+            if (index === -1) return nota;
+            let nuevoIndex = (index + semitonos + 12) % 12;
+            return notasC[nuevoIndex];
+        });
+    }
+
+    function mostrarHimno() {
+        const num = document.getElementById('numHimno').value;
+        const inst = document.getElementById('instrumento').value;
+        const himno = himnos[num];
+
+        if (himno) {
+            document.getElementById('resultado').style.display = 'block';
+            document.getElementById('titulo').innerText = `${num}. ${himno.titulo}`;
+            
+            const notasTranspuestas = transportar(himno.notas, inst);
+            
+            // Renderizado visual: Notas sobre la letra
+            document.getElementById('contenido').innerHTML = `
+                <div class="notas">${notasTranspuestas.join("   ")}</div>
+                <div class="letra">${himno.letra}</div>
+            `;
+        } else {
+            alert("Himno no encontrado. Por ahora tengo el 1 y el 2 de ejemplo.");
+        }
+    }
+</script>
+
+</body>
+</html>
